@@ -58,6 +58,9 @@
   .reset-fields select{font:inherit;max-width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--white);color:var(--ink)}
   .mode.primary{background:var(--lilac);border-color:#dacfec}
   .mode:hover{background:#e5d6fa;border-color:#ac95ce}
+  .section-choice.has-results{background:#dff3e5;border-color:#97c5a5;color:#164b2b}
+  .section-choice.has-results:hover{background:#c9e8d1;border-color:#6aab7d}
+  .section-choice.has-results small,.section-choice.has-results .section-arrow{color:#24623a}
   .mode-icon{position:relative;display:grid;place-items:center;background:var(--white);color:var(--purple);border:1px solid #e8def1;width:47px;height:47px;border-radius:12px}
   .mode:not(.primary) .mode-icon{background:var(--lilac)}
   .mode-icon::before,.mode-icon::after,.arrow::before,.arrow::after{content:'';position:absolute}
@@ -778,14 +781,16 @@ function dashboard() {
   for (const section of state.sections) {
     const {category, title, items} = section;
     const progress = sectionProgress(category);
+    const hasResults = Array.isArray(progress.matches);
     const draft = sectionDraft(category);
     const count = Object.keys(draft?.answers ?? {}).length;
     let detail = `${items.length} questions`;
-    if (Array.isArray(progress.matches)) detail = 'Voir les résultats';
+    if (hasResults) detail = 'Voir les résultats';
     else if (progress.answered) detail = 'En attente de ton ou ta partenaire';
     else if (count) detail = `${count} / ${items.length} réponses · Reprendre`;
     else if (local && sectionPerson(category) === 2) detail = 'Au tour de Padawan';
     const entry = button('', () => openSection(section), 'mode section-choice');
+    entry.classList.toggle('has-results', hasResults);
     const copy = make('span');
     copy.append(make('strong', title), make('small', detail));
     const arrow = make('span', '→', 'section-arrow');
